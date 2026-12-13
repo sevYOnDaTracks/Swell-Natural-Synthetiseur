@@ -1,4 +1,5 @@
 #include "SwellBank.h"
+#include "SwellLang.h"
 #include <set>
 
 namespace swell
@@ -14,13 +15,15 @@ bool SwellBank::load (const File& folder, String& error)
     const File index = folder.getChildFile (indexFileName);
     if (! index.existsAsFile())
     {
-        error = "Swell Library introuvable dans " + folder.getFullPathName();
+        error = tr ("Swell Library not found in ", "Swell Library introuvable dans ", "Swell Library no encontrada en ") + folder.getFullPathName();
         return false;
     }
 
     if (! folder.getChildFile ("Samples").isDirectory())
     {
-        error = "Extract the complete Swell Library ZIP. The Samples folder is missing.";
+        error = tr ("Extract the complete Swell Library ZIP. The Samples folder is missing.",
+                    u8"Extrais le ZIP Swell Library complet. Le dossier Samples est manquant.",
+                    "Extrae el ZIP completo de Swell Library. Falta la carpeta Samples.");
         return false;
     }
 
@@ -28,7 +31,7 @@ bool SwellBank::load (const File& folder, String& error)
     const auto* cats = json["categories"].getArray();
     if (cats == nullptr)
     {
-        error = "Index de banque invalide";
+        error = tr ("Invalid library index", "Index de banque invalide", u8"Índice de librería no válido");
         return false;
     }
 
@@ -88,14 +91,16 @@ bool SwellBank::load (const File& folder, String& error)
 
     if (sounds.empty())
     {
-        error = "La banque ne contient aucun son";
+        error = tr ("The library contains no sounds", "La banque ne contient aucun son", u8"La librería no contiene ningún sonido");
         return false;
     }
     if (! folder.getChildFile (sounds.front().zones.front().file).existsAsFile())
     {
         sounds.clear();
         categories.clear();
-        error = "Sample files are missing. Extract the complete Swell Library ZIP.";
+        error = tr ("Sample files are missing. Extract the complete Swell Library ZIP.",
+                    "Des fichiers de samples manquent. Extrais le ZIP Swell Library complet.",
+                    "Faltan archivos de samples. Extrae el ZIP completo de Swell Library.");
         return false;
     }
     root = folder;
@@ -201,7 +206,7 @@ std::shared_ptr<LoadedInstrument> loadInstrument (const SwellBank& bank, int sou
 {
     if (soundIndex < 0 || soundIndex >= (int) bank.sounds.size())
     {
-        error = "Son inconnu";
+        error = tr ("Unknown sound", "Son inconnu", "Sonido desconocido");
         return nullptr;
     }
 
@@ -243,7 +248,7 @@ std::shared_ptr<LoadedInstrument> loadInstrument (const SwellBank& bank, int sou
             std::unique_ptr<AudioFormatReader> reader (formats.createReaderFor (f));
             if (reader == nullptr)
             {
-                error = "Sample manquant : " + f.getFileName();
+                error = tr ("Missing sample: ", "Sample manquant : ", "Falta el sample: ") + f.getFileName();
                 return nullptr;
             }
             const int frames = (int) reader->lengthInSamples;

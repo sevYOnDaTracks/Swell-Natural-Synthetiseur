@@ -131,7 +131,7 @@ public:
 
 private:
     SwellEditor& editor;
-    juce::TextButton changeLibrary { "Change..." }, close { "Close" };
+    juce::TextButton changeLibrary { swell::tr (u8"Change…", u8"Changer…", u8"Cambiar…") }, close { swell::tr ("Close", "Fermer", "Cerrar") };
     juce::OwnedArray<juce::TextButton> sizeButtons, themeButtons;
     juce::Rectangle<int> card;
 };
@@ -180,7 +180,7 @@ private:
     void updateModeButtons();
     void setSearchVisible (bool v);
     void setEnvTab (int t);
-    SwellKnob* knob (juce::OwnedArray<SwellKnob>& arr, const char* id, const char* caption, float size = 13.0f);
+    SwellKnob* knob (juce::OwnedArray<SwellKnob>& arr, const char* id, const char* caption, float size = 13.0f); // caption: English, translated
 
     SwellProcessor& proc;
     SwellEditor& editor;

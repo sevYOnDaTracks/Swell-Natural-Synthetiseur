@@ -1,4 +1,4 @@
-SWELL — NATURAL SYNTHETISER 2.0.3
+SWELL — NATURAL SYNTHETISER 2.1.0
 Installation et premier lancement
 
 1. Téléchargez l’installateur de votre système sur swell-audio.fr.

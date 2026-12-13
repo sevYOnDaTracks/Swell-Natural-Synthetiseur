@@ -6,12 +6,27 @@
 #include "SwellBank.h"
 #include "SamplerEngine.h"
 #include "Licence/SwellLicence.h"
+#include "SwellLang.h"
 
 class SwellProcessor : public juce::AudioProcessor,
                        private juce::Thread,
                        private juce::Timer
 {
 public:
+    // Shown name of a control (parameters and knobs), from its English name, in the chosen language.
+    static juce::String word (const juce::String& english)
+    {
+        static const std::array<const char*, 3> words[] {
+            { "Resonance", u8"Résonance", "Resonancia" }, { "Velocity", u8"Vélocité", "Velocidad" },
+            { "Tune", "Accordage", u8"Afinación" }, { "Start", u8"Début", "Inicio" },
+            { "Cutoff", "Coupure", "Corte" }, { "Volume", "Volume", "Volumen" }, { "Pan", "Pan", "Paneo" },
+            { "Octave", "Octave", "Octava" }, { "Reverb", u8"Réverb", "Reverb" }, { "Mode", "Mode", "Modo" },
+        };
+        for (const auto& w : words)
+            if (english == w[0]) return swell::tr (w[0], w[1], w[2]);
+        return english; // Attack, Decay, Sustain, Release, Drive, Chorus, Slide…: the same in every language
+    }
+
     explicit SwellProcessor (juce::File preferences = juce::File());
     ~SwellProcessor() override;
 

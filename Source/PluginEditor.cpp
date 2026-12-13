@@ -101,7 +101,7 @@ void CategoryList::mouseWheelMove (const MouseEvent&, const MouseWheelDetails& w
 void CategoryList::paint (Graphics& g)
 {
     drawHardwarePanel (g, getLocalBounds().toFloat());
-    drawCapsLabel (g, "Library", { 16, 10, getWidth() - 30, 22 }, Justification::centredLeft, 16.0f);
+    drawCapsLabel (g, swell::tr ("Library", u8"Bibliothèque", u8"Librería"), { 16, 10, getWidth() - 30, 22 }, Justification::centredLeft, 16.0f);
 
     auto drawRow = [&] (int code, const String& text, const String& iconKey)
     {
@@ -133,8 +133,8 @@ void CategoryList::paint (Graphics& g)
     {
         Graphics::ScopedSaveState ss (g);
         g.reduceClipRegion (0, headerH - 2, getWidth(), getHeight() - headerH - 4);
-        drawRow (favourites, "Favorites", "fav");
-        drawRow (all, "All Sounds", "all");
+        drawRow (favourites, swell::tr ("Favorites", "Favoris", "Favoritos"), "fav");
+        drawRow (all, swell::tr ("All Sounds", "Tous les sons", "Todos los sonidos"), "all");
         g.setColour (edge);
         g.fillRect (16, headerH + 2 * rowH + 2 - scroll, getWidth() - 32, 1);
         for (int i = 0; i < categories.size(); ++i)
@@ -312,12 +312,14 @@ void SampleView::paint (Graphics& g)
     for (const auto& z : instrument->zones) mainZones += z.info.role == swell::ZoneInfo::main ? 1 : 0;
     parts.add (String (mainZones) + " zones");
     parts.add (String (instrument->displaySampleRate / 1000.0, 1) + " kHz");
-    parts.add (String (instrument->velocityLayers) + " velocity layer" + (instrument->velocityLayers > 1 ? "s" : ""));
-    if (instrument->numLoops > 0) parts.add (String (instrument->numLoops) + " loops");
+    parts.add (String (instrument->velocityLayers)
+               + (instrument->velocityLayers > 1 ? swell::tr (" velocity layers", u8" couches de vélocité", " capas de velocidad")
+                                                 : swell::tr (" velocity layer", u8" couche de vélocité", " capa de velocidad")));
+    if (instrument->numLoops > 0) parts.add (String (instrument->numLoops) + swell::tr (" loops", " boucles", " loops"));
     if (instrument->roundRobin) parts.add ("round-robin");
     if (instrument->hasSlide) parts.add ("S.Art slides");
-    if (instrument->hasModWheel) parts.add ("mod-wheel articulation");
-    if (instrument->hasLayers) parts.add ("layers");
+    if (instrument->hasModWheel) parts.add (swell::tr ("mod-wheel articulation", "articulation par molette", u8"articulación por rueda de modulación"));
+    if (instrument->hasLayers) parts.add (swell::tr ("layers", "couches", "capas"));
     if (instrument->oneShot) parts.add ("one-shot");
     parts.add (String (roundToInt ((double) instrument->memoryBytes / 1048576.0)) + " MB");
     g.setColour (dim);
@@ -505,7 +507,8 @@ SettingsPanel::SettingsPanel (SwellEditor& e) : editor (e)
 
 void SettingsPanel::refresh()
 {
-    changeLibrary.setButtonText (editor.getProcessor().getBank().isLoaded() ? "Change..." : String::fromUTF8 ("Choose folder…"));
+    changeLibrary.setButtonText (editor.getProcessor().getBank().isLoaded() ? swell::tr (u8"Change…", u8"Changer…", u8"Cambiar…")
+                                                                          : swell::tr (u8"Choose folder…", u8"Choisir…", u8"Elegir carpeta…"));
     const float sc = editor.getProcessor().getUiScale();
     for (int i = 0; i < sizeButtons.size(); ++i)
         sizeButtons[i]->setToggleState (std::abs (scales[i] - sc) < 0.01f, dontSendNotification);
@@ -530,26 +533,31 @@ void SettingsPanel::paint (Graphics& g)
     g.setColour (text);
     g.setFont (serifFont (26.0f));
     const auto& bank = editor.getProcessor().getBank();
-    g.drawText (bank.isLoaded() ? "Settings" : "Choose your sound library", r.removeFromTop (34), Justification::centredLeft);
+    g.drawText (bank.isLoaded() ? swell::tr ("Settings", u8"Réglages", "Ajustes")
+                                : swell::tr ("Choose your sound library", u8"Choisis ta banque de sons", u8"Elige tu librería de sonidos"), r.removeFromTop (34), Justification::centredLeft);
     r.removeFromTop (12);
 
-    drawCapsLabel (g, "Swell Library location", r.removeFromTop (18), Justification::centredLeft, 12.5f);
+    drawCapsLabel (g, swell::tr ("Swell Library location", "Emplacement de Swell Library", u8"Ubicación de Swell Library"), r.removeFromTop (18), Justification::centredLeft, 12.5f);
     r.removeFromTop (6);
     auto pathRow = r.removeFromTop (36);
     pathRow.removeFromRight (130);
     drawWell (g, pathRow.toFloat());
     g.setColour (bank.isLoaded() ? text : dim);
     g.setFont (swellFont (13.0f));
-    g.drawFittedText (bank.isLoaded() ? bank.root.getFullPathName() : String ("Select the extracted Swell Library folder"), pathRow.reduced (12, 0), Justification::centredLeft, 1);
+    g.drawFittedText (bank.isLoaded() ? bank.root.getFullPathName() : swell::tr ("Select the extracted Swell Library folder", u8"Sélectionne le dossier Swell Library extrait", "Selecciona la carpeta Swell Library extraída"), pathRow.reduced (12, 0), Justification::centredLeft, 1);
     r.removeFromTop (6);
     g.setColour (faint.brighter (0.3f));
     g.setFont (swellFont (12.0f));
-    g.drawText (bank.isLoaded() ? String ((int) bank.sounds.size()) + " sounds in " + String ((int) bank.categories.size()) + " categories" : String ("The folder must contain Swell Library.swellbank and Samples."),
+    g.drawText (bank.isLoaded() ? String ((int) bank.sounds.size()) + swell::tr (" sounds in ", " sons dans ", " sonidos en ") + String ((int) bank.categories.size())
+                                    + swell::tr (" categories", u8" catégories", u8" categorías")
+                                : swell::tr ("The folder must contain Swell Library.swellbank and Samples.",
+                                             "Le dossier doit contenir Swell Library.swellbank et Samples.",
+                                             "La carpeta debe contener Swell Library.swellbank y Samples."),
                 r.removeFromTop (16), Justification::centredLeft);
     r.removeFromTop (18);
-    drawCapsLabel (g, "Interface size", r.removeFromTop (18), Justification::centredLeft, 12.5f);
+    drawCapsLabel (g, swell::tr ("Interface size", "Taille de l'interface", u8"Tamaño de la interfaz"), r.removeFromTop (18), Justification::centredLeft, 12.5f);
     r.removeFromTop (6 + 36 + 18);
-    drawCapsLabel (g, "Theme", r.removeFromTop (18), Justification::centredLeft, 12.5f);
+    drawCapsLabel (g, swell::tr ("Theme", u8"Thème", "Tema"), r.removeFromTop (18), Justification::centredLeft, 12.5f);
     drawSettingsFooter (g, card);
 }
 
@@ -584,7 +592,7 @@ void SettingsPanel::resized()
 
 SwellKnob* SwellContent::knob (OwnedArray<SwellKnob>& arr, const char* id, const char* caption, float size)
 {
-    auto* k = arr.add (new SwellKnob (proc.apvts, id, utf8 (caption), size));
+    auto* k = arr.add (new SwellKnob (proc.apvts, id, SwellProcessor::word (caption), size));
     addAndMakeVisible (k);
     return k;
 }
@@ -594,14 +602,15 @@ SwellContent::SwellContent (SwellProcessor& p, SwellEditor& e)
 {
     logo = ImageCache::getFromMemory (BinaryData::swell_mark_png, BinaryData::swell_mark_pngSize);
 
-    const char* tabNames[] = { "Sounds", "Edit", "Effects" };
+    const juce::String tabNames[] = { swell::tr ("Sounds", "Sons", "Sonidos"), swell::tr ("Edit", u8"Édition", u8"Edición"),
+                                      swell::tr ("Effects", "Effets", "Efectos") };
     for (int i = 0; i < 3; ++i)
     {
         tabs[i].setButtonText (tabNames[i]);
         tabs[i].onClick = [this, i] { showPage (i); };
         addAndMakeVisible (tabs[i]);
     }
-    settingsButton.setTooltip ("Settings");
+    settingsButton.setTooltip (swell::tr ("Settings", u8"Réglages", "Ajustes"));
     settingsButton.onClick = [this] { editor.showSettings (true); };
     addAndMakeVisible (settingsButton);
 
@@ -613,14 +622,14 @@ SwellContent::SwellContent (SwellProcessor& p, SwellEditor& e)
     soundList.setOutlineThickness (0);
     addAndMakeVisible (soundList);
 
-    searchBox.setTextToShowWhenEmpty ("Search all sounds", faint.brighter (0.3f));
+    searchBox.setTextToShowWhenEmpty (swell::tr ("Search all sounds", "Chercher dans tous les sons", "Buscar en todos los sonidos"), faint.brighter (0.3f));
     searchBox.setFont (swellFont (14.0f));
     searchBox.setIndents (10, 7);
     searchBox.onTextChange = [this] { refreshSoundList(); };
     searchBox.onEscapeKey = [this] { searchBox.clear(); setSearchVisible (false); refreshSoundList(); };
     searchBox.onReturnKey = [this] { if (! visibleSounds.empty()) proc.selectSound (visibleSounds.front()); };
     addChildComponent (searchBox);
-    searchButton.setTooltip ("Search all sounds");
+    searchButton.setTooltip (swell::tr ("Search all sounds", "Chercher dans tous les sons", "Buscar en todos los sonidos"));
     searchButton.onClick = [this] { setSearchVisible (! searchVisible); };
     addAndMakeVisible (searchButton);
 
@@ -641,7 +650,7 @@ SwellContent::SwellContent (SwellProcessor& p, SwellEditor& e)
     knob (macroKnobs, "release", "Release", 14.0f);
 
     // Envelope panel
-    const char* envNames[] = { "AMP", "FILTER" };
+    const juce::String envNames[] = { "AMP", swell::tr ("FILTER", "FILTRE", "FILTRO") };
     for (int i = 0; i < 2; ++i)
     {
         envTabs[i].setButtonText (envNames[i]);
@@ -673,7 +682,9 @@ SwellContent::SwellContent (SwellProcessor& p, SwellEditor& e)
     modeAttachment = std::make_unique<ParameterAttachment> (*p.apvts.getParameter ("mode"),
         [this] (float v) { currentMode = roundToInt (v); updateModeButtons(); });
     modeAttachment->sendInitialUpdate();
-    slideArtToggle.setTooltip (utf8 ("S.Art! guitars: hard-played notes trigger the real slide samples"));
+    slideArtToggle.setTooltip (swell::tr ("S.Art! guitars: hard-played notes trigger the real slide samples",
+                                          u8"Guitares S.Art! : les notes jouées fort déclenchent les vrais samples de slide",
+                                          "Guitarras S.Art!: las notas tocadas fuerte disparan los samples de slide reales"));
     addAndMakeVisible (slideArtToggle);
     slideArtAttachment = std::make_unique<AudioProcessorValueTreeState::ButtonAttachment> (p.apvts, "slideart", slideArtToggle);
     octaveAttachment = std::make_unique<ParameterAttachment> (*p.apvts.getParameter ("octave"),
@@ -926,7 +937,7 @@ void SwellContent::step (int delta)
 
 void SwellContent::chooseLibrary()
 {
-    chooser = std::make_unique<FileChooser> ("Swell Library folder", proc.getBank().root, "*", true);
+    chooser = std::make_unique<FileChooser> (swell::tr ("Swell Library folder", "Dossier Swell Library", "Carpeta Swell Library"), proc.getBank().root, "*", true);
     chooser->launchAsync (FileBrowserComponent::openMode | FileBrowserComponent::canSelectDirectories,
                           [this] (const FileChooser& fc)
     {
@@ -966,8 +977,9 @@ void SwellContent::timerCallback()
         syncToSelection();
 
     String status;
-    if (! proc.getBank().isLoaded()) status = proc.getBankError() + "\nOpen Settings to choose its location.";
-    else if (proc.isLoading()) status = "Loading...";
+    if (! proc.getBank().isLoaded()) status = proc.getBankError() + swell::tr ("\nOpen Settings to choose its location.", u8"\nOuvre les Réglages pour choisir son emplacement.",
+                                                                          u8"\nAbre los Ajustes para elegir su ubicación.");
+    else if (proc.isLoading()) status = swell::tr (u8"Loading…", u8"Chargement…", u8"Cargando…");
     else if (proc.getLoadError().isNotEmpty()) status = proc.getLoadError();
     hero.setStatus (status);
 
@@ -1023,7 +1035,7 @@ void SwellContent::paint (Graphics& g)
     g.setColour (faint.brighter (0.5f));
     g.setFont (swellFont (12.0f));
     const int statusX = settingsButton.getX() - 260, statusW = 246;
-    g.drawText ("Voices " + String (proc.getActiveVoices()) + "/64   CPU " + String (roundToInt (proc.getCpuLoad() * 100.0f)) + "%",
+    g.drawText (swell::tr ("Voices ", "Voix ", "Voces ") + String (proc.getActiveVoices()) + "/64   CPU " + String (roundToInt (proc.getCpuLoad() * 100.0f)) + "%",
                 statusX, 25, statusW, 17, Justification::centredRight);
     g.setColour (faint.brighter (0.3f));
     g.setFont (swellFont (11.0f));
@@ -1038,21 +1050,24 @@ void SwellContent::paint (Graphics& g)
         if (! searchVisible)
         {
             String title;
-            if (currentCategory == CategoryList::favourites) title = "Favorites";
-            else if (currentCategory == CategoryList::all) title = "All Sounds";
+            if (currentCategory == CategoryList::favourites) title = swell::tr ("Favorites", "Favoris", "Favoritos");
+            else if (currentCategory == CategoryList::all) title = swell::tr ("All Sounds", "Tous les sons", "Todos los sonidos");
             else if (currentCategory >= 0 && currentCategory < (int) proc.getBank().categories.size())
                 title = proc.getBank().categories[(size_t) currentCategory].name;
             drawCapsLabel (g, title, head, Justification::centredLeft, 16.0f);
         }
         g.setColour (dim);
         g.setFont (swellFont (13.0f));
-        g.drawText (String ((int) visibleSounds.size()) + " Sounds", head.withTrimmedRight (40), Justification::centredRight);
+        g.drawText (String ((int) visibleSounds.size()) + swell::tr (" Sounds", " sons", " sonidos"), head.withTrimmedRight (40), Justification::centredRight);
         if (visibleSounds.empty())
         {
             g.setColour (faint.brighter (0.4f));
             g.setFont (swellFont (13.0f));
-            const String msg = searchBox.getText().isNotEmpty() ? String ("No sound found")
-                             : currentCategory == CategoryList::favourites ? String ("Click the star of a sound\nto add it here") : String();
+            const String msg = searchBox.getText().isNotEmpty() ? swell::tr ("No sound found", u8"Aucun son trouvé", u8"Ningún sonido encontrado")
+                             : currentCategory == CategoryList::favourites ? swell::tr ("Click the star of a sound\nto add it here",
+                                                                                       u8"Clique l'étoile d'un son\npour l'ajouter ici",
+                                                                                       u8"Haz clic en la estrella de un sonido\npara añadirlo aquí")
+                             : String();
             g.drawFittedText (msg, listArea.reduced (24, 70), Justification::centredTop, 3);
         }
 
@@ -1060,9 +1075,9 @@ void SwellContent::paint (Graphics& g)
 
         drawHardwarePanel (g, envArea.toFloat());
         drawHardwarePanel (g, playArea.toFloat());
-        drawCapsLabel (g, "Play", playArea.reduced (16, 0).withHeight (38), Justification::centredLeft, 15.0f);
+        drawCapsLabel (g, swell::tr ("Play", "Jeu", u8"Interpretación"), playArea.reduced (16, 0).withHeight (38), Justification::centredLeft, 15.0f);
         drawHardwarePanel (g, fxArea.toFloat());
-        drawCapsLabel (g, "Effects", fxArea.reduced (16, 0).withHeight (38), Justification::centredLeft, 15.0f);
+        drawCapsLabel (g, swell::tr ("Effects", "Effets", "Efectos"), fxArea.reduced (16, 0).withHeight (38), Justification::centredLeft, 15.0f);
 
         // Octave readout
         g.setColour (currentOctave == 0 ? text : A().accentSoft);
@@ -1070,26 +1085,28 @@ void SwellContent::paint (Graphics& g)
         g.drawText ((currentOctave > 0 ? "+" : "") + String (currentOctave), octLabel.withTrimmedBottom (12), Justification::centred);
         g.setColour (faint.brighter (0.4f));
         g.setFont (swellFont (9.5f).withExtraKerningFactor (0.2f));
-        g.drawText ("OCTAVE", octLabel.withTrimmedTop (20), Justification::centred);
+        g.drawText (swell::tr ("OCTAVE", "OCTAVE", "OCTAVA"), octLabel.withTrimmedTop (20), Justification::centred);
     }
     else if (page == editPage)
     {
         drawHardwarePanel (g, editRightArea.toFloat());
         auto r = editRightArea.reduced (18, 0);
         drawCapsLabel (g, "Sample", r.withHeight (40), Justification::centredLeft, 15.0f);
-        drawCapsLabel (g, "Envelope", r.withY (editRightArea.getY() + 168).withHeight (30), Justification::centredLeft, 15.0f);
-        drawCapsLabel (g, "Filter", r.withY (editRightArea.getY() + 330).withHeight (30), Justification::centredLeft, 15.0f);
+        drawCapsLabel (g, swell::tr ("Envelope", "Enveloppe", "Envolvente"), r.withY (editRightArea.getY() + 168).withHeight (30), Justification::centredLeft, 15.0f);
+        drawCapsLabel (g, swell::tr ("Filter", "Filtre", "Filtro"), r.withY (editRightArea.getY() + 330).withHeight (30), Justification::centredLeft, 15.0f);
     }
     else
     {
         const int w = fxPageArea.getWidth() / 3;
         const char* names[] = { "Drive", "Chorus", "Reverb" };
-        const char* notes[] = { "Warm saturation", "Stereo width and movement", "Room and space" };
+        const juce::String notes[] = { swell::tr ("Warm saturation", "Saturation chaude", u8"Saturación cálida"),
+                                       swell::tr ("Stereo width and movement", u8"Largeur stéréo et mouvement", u8"Anchura estéreo y movimiento"),
+                                       swell::tr ("Room and space", "Salle et espace", "Sala y espacio") };
         for (int i = 0; i < 3; ++i)
         {
             auto pr = Rectangle<int> (fxPageArea.getX() + i * w, fxPageArea.getY(), w, fxPageArea.getHeight()).reduced (i == 0 ? 0 : 5, 0).withTrimmedRight (i == 2 ? 0 : 5);
             drawHardwarePanel (g, pr.toFloat());
-            drawCapsLabel (g, names[i], pr.reduced (22, 0).withHeight (52), Justification::centredLeft, 18.0f);
+            drawCapsLabel (g, SwellProcessor::word (names[i]), pr.reduced (22, 0).withHeight (52), Justification::centredLeft, 18.0f);
             g.setColour (dim);
             g.setFont (swellFont (13.0f));
             g.drawText (notes[i], pr.reduced (22, 0).withY (pr.getY() + 44).withHeight (20), Justification::centredLeft);
