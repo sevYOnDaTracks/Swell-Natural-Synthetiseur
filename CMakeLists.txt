@@ -4,7 +4,7 @@ cmake_minimum_required(VERSION 3.22)
 set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "")
 set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "")
 
-project(SwellNaturalSynthetiser VERSION 2.0.3)
+project(SwellNaturalSynthetiser VERSION 2.1.0)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -81,6 +81,11 @@ if(SWELL_BUILD_PLUGIN)
         Source/PluginProcessor.cpp
         Source/PluginEditor.cpp
         Source/Licence/SwellLicence.cpp)
+
+    # UTF-8 source texts (English / French / Spanish interface, Source/SwellLang.h)
+    if(MSVC)
+        target_compile_options(SwellNaturalSynth PUBLIC /utf-8)
+    endif()
 
     target_compile_definitions(SwellNaturalSynth PUBLIC
         JUCE_WEB_BROWSER=0

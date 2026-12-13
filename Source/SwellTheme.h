@@ -1,6 +1,7 @@
 #pragma once
 
 #include <juce_gui_basics/juce_gui_basics.h>
+#include "SwellLang.h"
 
 // Colour themes: dark brushed hardware with one accent colour. Default "Rubis" (red).
 struct SwellPalette
@@ -23,8 +24,11 @@ inline int currentIndex = 0;
 inline const SwellPalette& c() { return palettes[currentIndex]; }
 inline juce::String displayName (int i)
 {
-    static const char* names[] = { "Rubis", "\xc3\x89meraude", "Abysse", "Ambre", "Noir" };
-    return juce::String::fromUTF8 (names[juce::jlimit (0, numThemes - 1, i)]);
+    static const std::array<const char*, 3> names[] = { { "Ruby", "Rubis", u8"Rubí" }, { "Emerald", u8"Émeraude", "Esmeralda" },
+                                                        { "Abyss", "Abysse", "Abismo" }, { "Amber", "Ambre", u8"Ámbar" },
+                                                        { "Black", "Noir", "Negro" } };
+    const auto& n = names[juce::jlimit (0, numThemes - 1, i)];
+    return swell::tr (n[0], n[1], n[2]);
 }
 
 // Neutral hardware colours
@@ -90,7 +94,9 @@ inline void drawCapsLabel (juce::Graphics& g, const juce::String& s, juce::Recta
 {
     g.setColour (SwellTheme::text.withAlpha (0.88f));
     g.setFont (swellFont (size, false).withExtraKerningFactor (0.08f));
-    g.drawText (s.toUpperCase().replace (utf8 ("è"), utf8 ("È")).replace (utf8 ("é"), utf8 ("É")), r, j);
+    g.drawText (s.toUpperCase().replace (utf8 ("è"), utf8 ("È")).replace (utf8 ("é"), utf8 ("É"))
+                   .replace (utf8 ("á"), utf8 ("Á")).replace (utf8 ("í"), utf8 ("Í")).replace (utf8 ("ó"), utf8 ("Ó"))
+                   .replace (utf8 ("ú"), utf8 ("Ú")).replace (utf8 ("ñ"), utf8 ("Ñ")), r, j);
 }
 
 class SwellLookAndFeel : public juce::LookAndFeel_V4

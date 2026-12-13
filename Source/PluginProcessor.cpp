@@ -75,7 +75,7 @@ AudioProcessorValueTreeState::ParameterLayout SwellProcessor::createLayout()
     auto addTime = [&] (const char* id, const char* name, float lo, float hi, float def)
     {
         auto [r, d] = time (lo, hi, def);
-        ps.push_back (std::make_unique<P> (ParameterID { id, 1 }, name, r, d,
+        ps.push_back (std::make_unique<P> (ParameterID { id, 1 }, word (name), r, d,
             AudioParameterFloatAttributes().withLabel ("s")
                 .withStringFromValueFunction ([] (float v, int) { return v < 1.0f ? String (roundToInt (v * 1000.0f)) + " ms" : String (v, 2) + " s"; })));
     };
@@ -87,23 +87,23 @@ AudioProcessorValueTreeState::ParameterLayout SwellProcessor::createLayout()
 
     NormalisableRange<float> cut (40.0f, 20000.0f);
     cut.setSkewForCentre (1200.0f);
-    ps.push_back (std::make_unique<P> (ParameterID { "cutoff", 1 }, "Cutoff", cut, 20000.0f,
+    ps.push_back (std::make_unique<P> (ParameterID { "cutoff", 1 }, word ("Cutoff"), cut, 20000.0f,
         AudioParameterFloatAttributes().withStringFromValueFunction ([] (float v, int) { return v >= 1000.0f ? String (v / 1000.0f, 1) + " kHz" : String (roundToInt (v)) + " Hz"; })));
     auto pct = AudioParameterFloatAttributes().withStringFromValueFunction ([] (float v, int) { return String (roundToInt (v * 100.0f)) + " %"; });
-    ps.push_back (std::make_unique<P> (ParameterID { "reso", 1 }, "Resonance", NormalisableRange<float> (0.0f, 1.0f), 0.1f, pct));
-    ps.push_back (std::make_unique<P> (ParameterID { "volume", 1 }, "Volume", NormalisableRange<float> (-48.0f, 6.0f, 0.0f, 2.0f), 0.0f,
+    ps.push_back (std::make_unique<P> (ParameterID { "reso", 1 }, word ("Resonance"), NormalisableRange<float> (0.0f, 1.0f), 0.1f, pct));
+    ps.push_back (std::make_unique<P> (ParameterID { "volume", 1 }, word ("Volume"), NormalisableRange<float> (-48.0f, 6.0f, 0.0f, 2.0f), 0.0f,
         AudioParameterFloatAttributes().withStringFromValueFunction ([] (float v, int) { return String (v, 1) + " dB"; })));
-    ps.push_back (std::make_unique<P> (ParameterID { "pan", 1 }, "Pan", NormalisableRange<float> (-1.0f, 1.0f), 0.0f,
+    ps.push_back (std::make_unique<P> (ParameterID { "pan", 1 }, word ("Pan"), NormalisableRange<float> (-1.0f, 1.0f), 0.0f,
         AudioParameterFloatAttributes().withStringFromValueFunction ([] (float v, int)
         {
             const int p = roundToInt (v * 100.0f);
             return p == 0 ? String ("C") : (p < 0 ? "L" + String (-p) : "R" + String (p));
         })));
-    ps.push_back (std::make_unique<P> (ParameterID { "tune", 1 }, "Tune", NormalisableRange<float> (-12.0f, 12.0f), 0.0f,
+    ps.push_back (std::make_unique<P> (ParameterID { "tune", 1 }, word ("Tune"), NormalisableRange<float> (-12.0f, 12.0f), 0.0f,
         AudioParameterFloatAttributes().withStringFromValueFunction ([] (float v, int) { return String (v, 2) + " st"; })));
-    ps.push_back (std::make_unique<P> (ParameterID { "velsens", 1 }, "Velocity", NormalisableRange<float> (0.0f, 1.0f), 0.75f, pct));
+    ps.push_back (std::make_unique<P> (ParameterID { "velsens", 1 }, word ("Velocity"), NormalisableRange<float> (0.0f, 1.0f), 0.75f, pct));
     ps.push_back (std::make_unique<P> (ParameterID { "chorus", 1 }, "Chorus", NormalisableRange<float> (0.0f, 1.0f), 0.0f, pct));
-    ps.push_back (std::make_unique<P> (ParameterID { "reverb", 1 }, "Reverb", NormalisableRange<float> (0.0f, 1.0f), 0.15f, pct));
+    ps.push_back (std::make_unique<P> (ParameterID { "reverb", 1 }, word ("Reverb"), NormalisableRange<float> (0.0f, 1.0f), 0.15f, pct));
     ps.push_back (std::make_unique<P> (ParameterID { "drive", 1 }, "Drive", NormalisableRange<float> (0.0f, 1.0f), 0.0f, pct));
     {
         NormalisableRange<float> g (0.0f, 2.0f);
@@ -111,15 +111,15 @@ AudioProcessorValueTreeState::ParameterLayout SwellProcessor::createLayout()
         ps.push_back (std::make_unique<P> (ParameterID { "glide", 1 }, "Slide", g, 0.0f,
             AudioParameterFloatAttributes().withStringFromValueFunction ([] (float v, int) { return v < 0.001f ? String ("Off") : String (roundToInt (v * 1000.0f)) + " ms"; })));
     }
-    ps.push_back (std::make_unique<P> (ParameterID { "start", 1 }, "Start", NormalisableRange<float> (-100.0f, 500.0f), 0.0f,
+    ps.push_back (std::make_unique<P> (ParameterID { "start", 1 }, word ("Start"), NormalisableRange<float> (-100.0f, 500.0f), 0.0f,
         AudioParameterFloatAttributes().withStringFromValueFunction ([] (float v, int)
         {
             const int ms = roundToInt (v);
             return ms == 0 ? String ("Auto") : (ms > 0 ? "+" : "") + String (ms) + " ms";
         })));
-    ps.push_back (std::make_unique<AudioParameterInt> (ParameterID { "octave", 1 }, "Octave", -2, 2, 0,
+    ps.push_back (std::make_unique<AudioParameterInt> (ParameterID { "octave", 1 }, word ("Octave"), -2, 2, 0,
         AudioParameterIntAttributes().withStringFromValueFunction ([] (int v, int) { return v == 0 ? String ("0") : (v > 0 ? "+" : "") + String (v); })));
-    ps.push_back (std::make_unique<AudioParameterChoice> (ParameterID { "mode", 1 }, "Mode", StringArray { "Poly", "Mono", "Legato" }, 0));
+    ps.push_back (std::make_unique<AudioParameterChoice> (ParameterID { "mode", 1 }, word ("Mode"), StringArray { "Poly", "Mono", "Legato" }, 0));
     ps.push_back (std::make_unique<AudioParameterBool> (ParameterID { "slideart", 1 }, "S.Art Slide", false));
     return { ps.begin(), ps.end() };
 }
@@ -142,7 +142,8 @@ void SwellProcessor::loadSettings()
     if (folder != File() && bank.load (folder, err))
         return;
 
-    bankError = err.isNotEmpty() ? err : "Choose your Swell Library folder.";
+    bankError = err.isNotEmpty() ? err : swell::tr ("Choose your Swell Library folder.", "Choisis ton dossier Swell Library.",
+                                                    "Elige tu carpeta Swell Library.");
 }
 
 void SwellProcessor::saveSettings (bool libraryChanged)
